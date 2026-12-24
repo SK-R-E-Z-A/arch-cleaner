@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="dev.skrez.cacheclear"
+    android:versionCode="1"
+    android:versionName="1.0">
+
+    <uses-sdk android:minSdkVersion="30" android:targetSdkVersion="34" />
+
+    <!--
+      MANAGE_EXTERNAL_STORAGE is required by ACTION_CLEAR_APP_CACHE (the "Deep
+      clear" button). It is NOT needed for the main one-tap button, which uses
+      StorageManager.allocateBytes and holds no permission at all.
+
+      Declaring it does not grant it. The user must turn on "All files access"
+      by hand in Settings, and the app works without it.
+
+      Note for publishing: Google Play restricts this permission heavily, so a
+      Play release would most likely have to ship with Deep clear removed.
+      Distributing the APK on GitHub is unaffected.
+    -->
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
+
+    <application
+        android:label="Arch Cleaner"
+        android:icon="@drawable/ic_launcher"
+        android:allowBackup="false"
+        android:hardwareAccelerated="true">
+
+        <activity
+            android:name=".MainActivity"
+            android:label="Arch Cleaner"
+            android:theme="@style/AppTheme"
+            android:configChanges="keyboardHidden|orientation|screenSize"
+            android:exported="true">
+            <!-- CATEGORY_LAUNCHER puts the icon in every launcher's app list,
+                 MiniLaunch and One UI Home alike. -->
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
