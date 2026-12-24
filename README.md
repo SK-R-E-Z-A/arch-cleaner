@@ -52,11 +52,9 @@ and sometimes mobile data. It is worth doing when you need the space. It is
 not routine maintenance, and any app that tells you otherwise is selling
 something.
 
-## A thing worth knowing about `isExternalStorageManager()`
+## Why `dumpsys` says the permission is not granted
 
-`Environment.isExternalStorageManager()` is the documented way to check for
-All-files access. It reads the **app op**, which is scoped to the Linux UID,
-not to your package, and not to the permission grant. The two can disagree:
+If you go looking, you will find this and think something is broken:
 
 ```
 install permissions:
@@ -65,23 +63,25 @@ appops:
   Uid mode: MANAGE_EXTERNAL_STORAGE: allow
 ```
 
-On the test device this app was found holding `allow` at the UID level while
-the permission itself read `granted=false`, twice, on two different UIDs, with
-no grant that could be traced to a deliberate action. The cause was never
-established — `appops.xml` is unreadable without root — so no theory is
-offered here. What is reproducible is the shape of the problem.
+Both lines are correct. `MANAGE_EXTERNAL_STORAGE` is an **app-op-backed**
+permission: turning on "All files access" in Settings sets the app op, not the
+install-time grant, so `granted=false` stays there forever and is not the
+thing to read. `Environment.isExternalStorageManager()`, which this app uses,
+reads the op — which is why it reports access correctly while `dumpsys` looks
+like it disagrees.
 
-The lesson for anyone writing something similar: **`isExternalStorageManager()`
-tells you the app has a capability. It does not tell you a user chose to give
-it.** Do not treat it as evidence of consent. If you want to reset it:
+One consequence worth knowing if you are writing something similar: the op is
+scoped to the Linux **UID**, not to your package. Apps sharing a UID share the
+state, and it is the UID that Settings is really toggling. To reset it by
+hand:
 
 ```
 adb shell appops set --uid <uid> MANAGE_EXTERNAL_STORAGE default
 ```
 
-This is also an argument for the system dialog that cannot be removed. Even
-with the op silently set to `allow`, nothing is deleted until a human accepts
-that dialog.
+Either way, the capability existing is not the same as a user having chosen to
+grant it, which is a good reason to be glad the system's confirmation dialog
+cannot be removed. Nothing is deleted until a human accepts it.
 
 ## Google Play
 
