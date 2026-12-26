@@ -138,3 +138,8 @@ Nothing is left behind. The app stores no data and runs no service.
 No scheduling, no background service, no notifications, no per-app selection,
 no "junk file" scanning, no RAM boosting, no storage analyser, no ads, no
 analytics, no network access of any kind. It has one button.
+
+## License
+
+Licensed under the [Apache License 2.0](LICENSE). Copyright 2026 Saiful Kabir Reza.
+If you share this project or something built from it, keep the [NOTICE](NOTICE) file, which credits the author.
